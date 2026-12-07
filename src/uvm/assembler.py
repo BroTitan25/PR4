@@ -1,8 +1,10 @@
 """CLI-приложение ассемблера УВМ."""
 
 import argparse
+import os
 import sys
 
+from uvm.encoder import encode, encode_program, format_bytes
 from uvm.errors import UvmError
 from uvm.parser import load_program
 
@@ -26,9 +28,13 @@ def build_arg_parser():
     return parser
 
 
-def format_fields(instruction):
-    """Форматирует поля команды как в тестах спецификации."""
-    return f"A={instruction.a}, B={instruction.b}"
+def write_binary(path, data):
+    """Записывает машинный код в двоичный файл."""
+    directory = os.path.dirname(path)
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    with open(path, "wb") as target:
+        target.write(data)
 
 
 def main(argv=None):
@@ -36,12 +42,14 @@ def main(argv=None):
     args = build_arg_parser().parse_args(argv)
     try:
         program = load_program(args.source)
+        write_binary(args.output, encode_program(program))
     except (OSError, UvmError) as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return EXIT_FAILURE
+    print(f"Ассемблировано команд: {len(program)}")
     if args.test:
         for instruction in program:
-            print(format_fields(instruction))
+            print(format_bytes(encode(instruction)))
     return EXIT_OK
 
 
