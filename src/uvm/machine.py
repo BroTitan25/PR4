@@ -8,6 +8,7 @@ from uvm.isa import (
     COMMAND_SIZE,
     BYTE_MASK,
     LOAD_CONST,
+    POPCNT,
     READ_MEM,
     WRITE_MEM,
 )
@@ -34,6 +35,7 @@ class Machine:
             LOAD_CONST: self.load_const,
             READ_MEM: self.read_mem,
             WRITE_MEM: self.write_mem,
+            POPCNT: self.popcnt,
         }
 
     def run(self):
@@ -86,6 +88,15 @@ class Machine:
         value = self.pop()
         address = self.pop()
         self.store(address + operand, value)
+
+    def popcnt(self, operand):
+        """popcnt: число единичных бит значения — в память по адресу.
+
+        Значение — вершина стека, адрес — следующий элемент + B.
+        """
+        value = self.pop()
+        address = self.pop()
+        self.store(address + operand, bin(value).count("1"))
 
     def dump_csv(self, path, start, end):
         """Сохраняет память [start, end) в CSV: address,value."""
