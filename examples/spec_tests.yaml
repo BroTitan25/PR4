@@ -1,0 +1,4 @@
+- load_const: 701
+- read_mem: 595
+- write_mem: 758
+- popcnt: 736
